@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elifoq 2 — 日常の「なぜ？」を思考力に変える</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="logo">Elifoq <span class="q">2</span></span>
+    </a>
+    <div class="stats">
+      <span class="stat streak"><span class="ic">🔥</span><span id="stStreak">0</span></span>
+      <span class="stat xp"><span class="ic">💎</span><span id="stXP">0</span></span>
+      <button class="icon-btn" id="btnSettings" title="設定">⚙️</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="subnav">
+    <a href="#" data-view="home" class="active">まなぶ</a>
+    <a href="#" data-view="collection">コレクション</a>
+    <a href="#" data-view="radar">レーダー</a>
+  </nav>
+
+  <!-- ===== HOME (path) ===== -->
+  <section class="view active" id="view-home">
+    <div class="goalbar">
+      <span class="mascot" id="goalMascot"></span>
+      <div class="gtext">
+        <div class="gt" id="goalText">今日の目標まであと 20 XP</div>
+        <div class="gs">1問こたえると +10 XP・連続日数も伸びるよ</div>
+        <div class="progress"><span id="goalFill" style="width:0%"></span></div>
+      </div>
+    </div>
+
+    <div id="pathBox"></div>
+
+    <section class="hist">
+      <h2>思考の履歴</h2>
+      <div id="histList"><p class="empty">まだ回答がありません。最初の「なぜ？」に挑戦してみましょう。</p></div>
+    </section>
+  </section>
+
+  <!-- ===== COLLECTION ===== -->
+  <section class="view" id="view-collection">
+    <div class="section-head">
+      <h2>視点コレクション</h2>
+      <span class="count" id="collCount">0 / 0</span>
+    </div>
+    <p class="section-sub">回答するたびに、使った「視点」が図鑑に集まります。まだ持っていない視点に挑戦しよう。</p>
+    <div id="collBody"></div>
+  </section>
+
+  <!-- ===== RADAR ===== -->
+  <section class="view" id="view-radar">
+    <div class="section-head"><h2>思考レーダー</h2></div>
+    <p class="section-sub">ジャンルごとに「どれだけ視点を広げられたか」を可視化。へこんだ軸が伸びしろです。</p>
+    <div class="radar-wrap">
+      <canvas id="radarCanvas" height="300"></canvas>
+      <div class="radar-legend" id="radarLegend">各軸 = そのジャンルで獲得した視点の割合（%）</div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Elifoq 2 — 正解を覚えるのではなく、考え方を学ぶアプリ</div></footer>
+
+<canvas id="confetti"></canvas>
+
+<!-- 問題モーダル -->
+<div class="overlay" id="qOverlay">
+  <div class="modal">
+    <div class="modal-top">
+      <button class="close" id="qClose">&times;</button>
+      <div class="lesson-prog"><span id="lessonFill"></span></div>
+    </div>
+    <div class="modal-body">
+      <div id="lessonStep">
+        <div class="q-genre" id="mGenre"></div>
+        <p class="q-title" id="mQ"></p>
+        <textarea id="answer" placeholder="あなたなりの仮説を書いてみよう（数行でOK）"></textarea>
+        <p class="hint-note">迷ったら「もし〜だったら？」「誰が得をする？」から考えると書きやすいよ。</p>
+        <button class="btn full" id="submitBtn">こたえをチェック</button>
+      </div>
+      <div id="fbArea"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 設定モーダル -->
+<div class="overlay" id="setOverlay">
+  <div class="modal">
+    <div class="modal-top">
+      <button class="close" id="setClose">&times;</button>
+      <strong style="font-size:17px">設定</strong>
+    </div>
+    <div class="modal-body">
+      <div class="notice">
+        APIキーはこのブラウザ内（localStorage）にのみ保存され、サーバーには送信されません。
+        通信はあなたのブラウザから Google（Gemini API）へ直接行われます。共用PCでは利用後に削除を推奨します。
+      </div>
+      <div class="field">
+        <label for="apiKey">Gemini API キー（無料で取得できます）</label>
+        <input type="password" id="apiKey" placeholder="AQ... または AIza...">
+        <div class="help"><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a> で無料のAPIキーを発行できます。キーは「AQ...」または「AIza...」で始まります。</div>
+      </div>
+      <div class="field">
+        <label for="model">モデル</label>
+        <select id="model">
+          <option value="gemini-2.5-flash">gemini-2.5-flash（無料・推奨）</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite（さらに高速）</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:6px;">
+        <button class="btn small" id="saveKey">保存</button>
+        <button class="btn small gray" id="clearKey">キーを削除</button>
+      </div>
+      <p class="hint-note" style="margin-top:14px">キー未設定でも、サンプルの「デモフィードバック」で体験できます。</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="questions.js"></script>
+<script>
+const LS = { key:"elifoq2_gemini_key", model:"elifoq2_model", hist:"elifoq2_history", coll:"elifoq2_collection" };
+const G = { xp:"elifoq2_xp", streak:"elifoq2_streak", last:"elifoq2_last", txp:"elifoq2_todayxp", tdate:"elifoq2_todaydate", done:"elifoq2_done" };
+const DAILY_GOAL = 20, XP_PER = 10;
+const $ = s => document.querySelector(s);
+let currentQ = null, radarChart = null;
+
+const MASCOT = `<svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
+  <ellipse cx="32" cy="36" rx="23" ry="21" fill="#58CC02"/>
+  <ellipse cx="32" cy="45" rx="15" ry="11" fill="#7be036"/>
+  <circle cx="23" cy="30" r="8" fill="#fff"/><circle cx="41" cy="30" r="8" fill="#fff"/>
+  <circle cx="24" cy="31" r="3.6" fill="#3C3C3C"/><circle cx="40" cy="31" r="3.6" fill="#3C3C3C"/>
+  <path d="M26 44 q6 5 12 0" stroke="#2f7a00" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M32 8 q4 4 0 9 q-4 -5 0 -9" fill="#FFC800"/>
+</svg>`;
+
+/* ===== 視点プール ===== */
+function genrePools() {
+  const pools = {};
+  QUESTIONS.forEach(q => { pools[q.genre] = pools[q.genre] || new Set(); q.hint.forEach(h => pools[q.genre].add(h)); });
+  const out = {}; Object.keys(pools).forEach(g => out[g] = [...pools[g]]); return out;
+}
+const POOLS = genrePools();
+const GENRE_ORDER = Object.keys(POOLS);
+
+/* ===== 状態 ===== */
+function num(k){ return parseInt(localStorage.getItem(k) || "0", 10); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function getDone(){ return JSON.parse(localStorage.getItem(G.done) || "[]"); }
+function isDone(q){ return getDone().includes(q.q); }
+function getCollection(){ return JSON.parse(localStorage.getItem(LS.coll) || "{}"); }
+function addToCollection(genre, perspectives){
+  const coll = getCollection(); coll[genre] = coll[genre] || [];
+  perspectives.forEach(p => { if (!coll[genre].includes(p)) coll[genre].push(p); });
+  localStorage.setItem(LS.coll, JSON.stringify(coll));
+}
+function awardProgress(q){
+  const t = todayStr(), last = localStorage.getItem(G.last);
+  if (last !== t) {
+    const y = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+    localStorage.setItem(G.streak, (last === y ? num(G.streak) + 1 : 1));
+    localStorage.setItem(G.last, t);
+  }
+  if (localStorage.getItem(G.tdate) !== t) { localStorage.setItem(G.tdate, t); localStorage.setItem(G.txp, "0"); }
+  localStorage.setItem(G.xp, num(G.xp) + XP_PER);
+  localStorage.setItem(G.txp, num(G.txp) + XP_PER);
+  const done = getDone(); if (!done.includes(q.q)) { done.push(q.q); localStorage.setItem(G.done, JSON.stringify(done)); }
+}
+
+/* ===== ヘッダー/ゴール ===== */
+function renderStats(){ $("#stStreak").textContent = num(G.streak); $("#stXP").textContent = num(G.xp); }
+function renderGoal(){
+  $("#goalMascot").innerHTML = MASCOT;
+  const t = localStorage.getItem(G.tdate) === todayStr() ? num(G.txp) : 0;
+  const pct = Math.min(100, Math.round(t / DAILY_GOAL * 100));
+  $("#goalFill").style.width = pct + "%";
+  $("#goalText").textContent = t >= DAILY_GOAL ? `今日の目標達成！🎉 (${t} XP)` : `今日の目標まであと ${DAILY_GOAL - t} XP`;
+}
+
+/* ===== レッスンパス ===== */
+function renderPath(){
+  const box = $("#pathBox"); box.innerHTML = "";
+  GENRE_ORDER.forEach((g, gi) => {
+    const qs = QUESTIONS.filter(q => q.genre === g);
+    const doneCount = qs.filter(isDone).length;
+    const unit = document.createElement("div"); unit.className = "unit";
+    unit.innerHTML = `<div class="unit-head c${(gi%6)+1}"><span class="ut">${escapeHtml(g)}</span><span class="uc">${doneCount} / ${qs.length}</span></div><div class="path"></div>`;
+    const path = unit.querySelector(".path");
+    let currentSet = false;
+    qs.forEach((q, qi) => {
+      const done = isDone(q);
+      const wrap = document.createElement("div"); wrap.className = "node-wrap";
+      wrap.style.transform = `translateX(${Math.round(Math.sin(qi * 0.9) * 58)}px)`;
+      let cls = "node" + (done ? " done" : ""), bubble = "";
+      if (!done && !currentSet) { cls += " current"; currentSet = true; bubble = `<div class="start-bubble">挑戦！</div>`; }
+      wrap.innerHTML = `${bubble}<button class="${cls}">${done ? "★" : "？"}</button><div class="node-label">${escapeHtml(q.q)}</div>`;
+      wrap.querySelector("button").onclick = () => openQuestion(q);
+      path.appendChild(wrap);
+    });
+    box.appendChild(unit);
+  });
+}
+
+/* ===== 問題モーダル ===== */
+function openQuestion(q){
+  currentQ = q;
+  $("#mGenre").textContent = q.genre;
+  $("#mQ").textContent = q.q;
+  $("#answer").value = "";
+  $("#fbArea").innerHTML = "";
+  $("#lessonStep").style.display = "block";
+  $("#submitBtn").disabled = false;
+  $("#submitBtn").textContent = "こたえをチェック";
+  $("#lessonFill").style.width = "50%";
+  openOverlay("#qOverlay");
+  setTimeout(() => $("#answer").focus(), 100);
+}
+
+$("#submitBtn").onclick = async () => {
+  const ans = $("#answer").value.trim();
+  if (!ans) { $("#answer").focus(); return; }
+  $("#submitBtn").disabled = true;
+  $("#fbArea").innerHTML = `<div class="loader"><span class="spinner"></span>AIが視点を広げています…</div>`;
+  try {
+    const key = localStorage.getItem(LS.key);
+    const fb = key ? await fetchGeminiFeedback(currentQ, ans, key) : demoFeedback(currentQ);
+    const touched = renderFeedback(fb);
+    saveHistory(currentQ, ans);
+    addToCollection(currentQ.genre, touched);
+    awardProgress(currentQ);
+    $("#lessonFill").style.width = "100%";
+    refreshAll();
+    confetti();
+  } catch (e) {
+    $("#fbArea").innerHTML = `<div class="err">エラー: ${escapeHtml(e.message)}<br>設定でAPIキー／モデルを確認してください。キー未設定ならデモで体験できます。</div>`;
+    $("#submitBtn").disabled = false;
+  }
+};
+
+/* ===== Gemini ===== */
+async function fetchGeminiFeedback(q, answer, key){
+  const model = localStorage.getItem(LS.model) || "gemini-2.5-flash";
+  const sys = `あなたは思考力を育てるコーチです。正解・不正解の判定はしません。目的は「考えの幅」を広げること。日本語で簡潔かつ前向きに。
+"perspectives" には、ユーザーの回答が実際に触れている視点を、次の候補語の中から選んで入れてください（造語しない）: ${q.hint.join("、")}`;
+  const user = `問題: ${q.q}\nユーザーの回答: ${answer}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+  const body = {
+    system_instruction: { parts: [{ text: sys }] },
+    contents: [{ parts: [{ text: user }] }],
+    generationConfig: {
+      temperature: 0.7, responseMimeType: "application/json",
+      responseSchema: { type: "OBJECT", properties: {
+        good: { type: "STRING" }, missed: { type: "STRING" }, other: { type: "STRING" },
+        question: { type: "STRING" }, perspectives: { type: "ARRAY", items: { type: "STRING" } }
+      }, required: ["good","missed","other","question","perspectives"] }
+    }
+  };
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) { const t = await res.text(); throw new Error(`${res.status} ${res.statusText} ${t.slice(0,140)}`); }
+  const data = await res.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+  const parsed = JSON.parse(text); parsed.hint = q.hint; return parsed;
+}
+function demoFeedback(q){
+  return {
+    good: "問いの背景にある「仕組み」に注目できています。表面の事実から一歩踏み込めています。",
+    missed: "「誰が得をするのか」という関係者の視点が抜けがちです。",
+    other: `${q.hint[2] || "競争戦略"}や${q.hint[3] || "消費者心理"}の角度からも考えると、別の説明が見えてきます。`,
+    question: "もし前提が逆だったら、この現象はどう変わるでしょうか？",
+    perspectives: q.hint.slice(0, 1), hint: q.hint, _demo: true
+  };
+}
+function renderFeedback(fb){
+  const allHints = fb.hint || [];
+  const used = (fb.perspectives && fb.perspectives.length) ? fb.perspectives : [];
+  const touched = allHints.filter(h => used.some(u => u.includes(h) || h.includes(u)));
+  const chips = allHints.map(h => {
+    const on = touched.includes(h);
+    return `<span class="pv ${on ? "on" : ""}">${on ? "✓ " : "+ "}${escapeHtml(h)}</span>`;
+  }).join("");
+  $("#lessonStep").style.display = "none";
+  $("#fbArea").innerHTML = `
+    <div class="celebrate">
+      ${MASCOT.replace('width="54" height="54"','width="76" height="76"')}
+      <div class="big">${fb._demo ? "ナイス！" : "よくできました！"}</div>
+      <div class="xp">+${XP_PER} XP</div>
+    </div>
+    ${fb._demo ? '<div class="notice" style="margin-top:14px">デモ表示です。設定でGemini APIキーを入れると、あなたの回答に合わせた本物のフィードバックになります。</div>' : ""}
+    <div class="fb">
+      <div class="fb-block good"><h4>良い視点</h4><p>${escapeHtml(fb.good || "")}</p></div>
+      <div class="fb-block"><h4>見落としがちな点</h4><p>${escapeHtml(fb.missed || "")}</p></div>
+      <div class="fb-block"><h4>別の視点</h4><p>${escapeHtml(fb.other || "")}</p></div>
+      <div class="fb-block"><h4>さらに考えるための問い</h4><p>${escapeHtml(fb.question || "")}</p></div>
+      <div>
+        <h4 style="font-size:12px;margin:4px 2px 0;color:var(--sub)">視点マップ（✓=今回触れた / +=広げてみたい）</h4>
+        <div class="perspectives">${chips}</div>
+      </div>
+    </div>
+    <button class="btn full blue" id="continueBtn" style="margin-top:18px">つづける</button>`;
+  $("#continueBtn").onclick = () => closeOverlay("#qOverlay");
+  return touched;
+}
+
+/* ===== 履歴 ===== */
+function saveHistory(q, answer){
+  const hist = JSON.parse(localStorage.getItem(LS.hist) || "[]");
+  hist.unshift({ q: q.q, genre: q.genre, answer, date: new Date().toISOString() });
+  localStorage.setItem(LS.hist, JSON.stringify(hist.slice(0, 100)));
+  renderHistory();
+}
+function renderHistory(){
+  const hist = JSON.parse(localStorage.getItem(LS.hist) || "[]");
+  const box = $("#histList");
+  if (!hist.length) { box.innerHTML = `<p class="empty">まだ回答がありません。最初の「なぜ？」に挑戦してみましょう。</p>`; return; }
+  box.innerHTML = hist.map(h => `
+    <div class="hist-item">
+      <div class="hq">${escapeHtml(h.q)}</div>
+      <div class="ha">${escapeHtml(h.answer)}</div>
+      <div class="hd">${escapeHtml(h.genre)}・${new Date(h.date).toLocaleString("ja-JP")}</div>
+    </div>`).join("");
+}
+
+/* ===== コレクション ===== */
+function renderCollection(){
+  const coll = getCollection(); let got = 0, total = 0;
+  $("#collBody").innerHTML = GENRE_ORDER.map(g => {
+    const pool = POOLS[g], owned = coll[g] || [];
+    total += pool.length; got += owned.length;
+    const pct = pool.length ? Math.round(owned.length / pool.length * 100) : 0;
+    const chips = pool.map(p => {
+      const has = owned.includes(p);
+      return `<span class="coll-chip ${has ? "got" : ""}"><span class="ic">${has ? "★" : "□"}</span>${escapeHtml(p)}</span>`;
+    }).join("");
+    return `<div class="coll-genre"><div class="g-head"><span class="gn">${escapeHtml(g)}</span><span class="coll-bar"><span style="width:${pct}%"></span></span><span class="gc">${owned.length}/${pool.length}</span></div><div class="coll-chips">${chips}</div></div>`;
+  }).join("");
+  $("#collCount").textContent = `${got} / ${total}`;
+}
+
+/* ===== レーダー ===== */
+function renderRadar(){
+  if (typeof Chart === "undefined") { $("#radarLegend").textContent = "チャートの読み込みに失敗しました（オフラインでは表示不可）。"; return; }
+  const coll = getCollection();
+  const data = GENRE_ORDER.map(g => { const pool = POOLS[g], owned = (coll[g] || []).length; return pool.length ? Math.round(owned / pool.length * 100) : 0; });
+  const ctx = $("#radarCanvas").getContext("2d");
+  if (radarChart) { radarChart.data.datasets[0].data = data; radarChart.update(); return; }
+  radarChart = new Chart(ctx, {
+    type: "radar",
+    data: { labels: GENRE_ORDER, datasets: [{ label: "視点の獲得率(%)", data, fill: true,
+      backgroundColor: "rgba(88,204,2,0.20)", borderColor: "#58CC02", pointBackgroundColor: "#58CC02", pointRadius: 4 }] },
+    options: { responsive: true, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: "transparent" },
+      pointLabels: { font: { size: 13, family: "'M PLUS Rounded 1c', sans-serif" } } } }, plugins: { legend: { display: false } } }
+  });
+}
+
+function refreshAll(){ renderStats(); renderGoal(); renderPath(); renderHistory(); renderCollection(); renderRadar(); }
+
+/* ===== confetti ===== */
+function confetti(){
+  const c = $("#confetti"); if (!c.getContext) return;
+  const ctx = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#58CC02","#1CB0F6","#FFC800","#FF4B4B","#CE82FF"];
+  const parts = Array.from({ length: 90 }, () => ({
+    x: innerWidth/2, y: innerHeight/3, vx: (Math.random()-.5)*14, vy: Math.random()*-13-3,
+    c: cols[~~(Math.random()*cols.length)], s: Math.random()*7+4
+  }));
+  let f = 0;
+  (function loop(){
+    ctx.clearRect(0,0,c.width,c.height);
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.45; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); });
+    if (++f < 75) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+/* ===== ビュー切替 ===== */
+document.querySelectorAll(".subnav a").forEach(a => {
+  a.addEventListener("click", e => {
+    e.preventDefault();
+    document.querySelectorAll(".subnav a").forEach(x => x.classList.remove("active"));
+    a.classList.add("active");
+    const v = a.dataset.view;
+    document.querySelectorAll(".view").forEach(s => s.classList.remove("active"));
+    $("#view-" + v).classList.add("active");
+    if (v === "collection") renderCollection();
+    if (v === "radar") renderRadar();
+    window.scrollTo({ top: 0 });
+  });
+});
+
+/* ===== 設定 ===== */
+$("#btnSettings").onclick = () => {
+  $("#apiKey").value = localStorage.getItem(LS.key) || "";
+  $("#model").value = localStorage.getItem(LS.model) || "gemini-2.5-flash";
+  openOverlay("#setOverlay");
+};
+$("#saveKey").onclick = () => {
+  const k = $("#apiKey").value.trim();
+  if (k) localStorage.setItem(LS.key, k); else localStorage.removeItem(LS.key);
+  localStorage.setItem(LS.model, $("#model").value);
+  closeOverlay("#setOverlay");
+};
+$("#clearKey").onclick = () => { localStorage.removeItem(LS.key); $("#apiKey").value = ""; };
+
+/* ===== overlay ===== */
+function openOverlay(sel){ $(sel).classList.add("open"); document.body.style.overflow = "hidden"; }
+function closeOverlay(sel){ $(sel).classList.remove("open"); document.body.style.overflow = ""; }
+$("#qClose").onclick = () => closeOverlay("#qOverlay");
+$("#setClose").onclick = () => closeOverlay("#setOverlay");
+document.querySelectorAll(".overlay").forEach(o => o.addEventListener("click", e => { if (e.target === o) closeOverlay("#" + o.id); }));
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach(o => closeOverlay("#" + o.id)); });
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+/* ===== 起動 ===== */
+refreshAll();
+</script>
+</body>
+</html>

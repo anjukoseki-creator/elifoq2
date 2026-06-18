@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elifoq 2 — 日常の「なぜ？」を思考力に変える</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .lp-hero { text-align: center; padding: 48px 0 30px; }
+  .lp-hero .mascot { margin-bottom: 6px; }
+  .lp-hero .big { font-size: 38px; font-weight: 900; margin: 0; line-height: 1.3; color: var(--ink); }
+  .lp-hero .big .g { color: var(--green); }
+  .lp-hero .big .y { color: var(--yellow); }
+  .lp-hero .lead { font-size: 17px; color: var(--sub); margin: 14px auto 26px; max-width: 480px; font-weight: 700; }
+  .lp-cta { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .section { padding: 30px 0; border-top: 2px solid var(--line); }
+  .section h2 { font-size: 23px; margin: 0 0 4px; font-weight: 900; }
+  .section .sub { color: var(--sub); margin: 0 0 20px; font-size: 14px; font-weight: 700; }
+  .card { background: #fff; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: var(--radius); padding: 18px 20px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card h3 { margin: 0 0 10px; font-size: 16px; font-weight: 900; }
+  .card.x h3 { color: var(--red); }
+  .card.o h3 { color: var(--green); }
+  .card ul { margin: 0; padding-left: 18px; color: var(--sub); font-size: 14px; font-weight: 700; }
+  .card ul li { margin-bottom: 6px; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .flow .step { background: #fff; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 16px; padding: 16px 12px; text-align: center; }
+  .flow .step .n { width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 900; display: grid; place-items: center; margin: 0 auto 8px; }
+  .flow .step .t { font-size: 13px; font-weight: 900; }
+  .demo { background: #fff; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: var(--radius); padding: 22px; }
+  .demo .qline { font-weight: 900; font-size: 17px; margin-bottom: 6px; }
+  .demo .aline { color: var(--sub); font-size: 14px; margin-bottom: 16px; font-weight: 700; }
+  .demo .fb-block { margin-bottom: 10px; }
+  .genre-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 620px) {
+    .flow { grid-template-columns: 1fr 1fr; }
+    .cols, .vs { grid-template-columns: 1fr; }
+    .lp-hero .big { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">Elifoq <span class="q">2</span></span></a>
+    <div class="stats"><a class="btn small" href="app.html">アプリを開く</a></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="lp-hero">
+    <div class="mascot">
+      <svg viewBox="0 0 64 64" width="92" height="92" aria-hidden="true">
+        <ellipse cx="32" cy="36" rx="23" ry="21" fill="#58CC02"/>
+        <ellipse cx="32" cy="45" rx="15" ry="11" fill="#7be036"/>
+        <circle cx="23" cy="30" r="8" fill="#fff"/><circle cx="41" cy="30" r="8" fill="#fff"/>
+        <circle cx="24" cy="31" r="3.6" fill="#3C3C3C"/><circle cx="40" cy="31" r="3.6" fill="#3C3C3C"/>
+        <path d="M26 44 q6 5 12 0" stroke="#2f7a00" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M32 8 q4 4 0 9 q-4 -5 0 -9" fill="#FFC800"/>
+      </svg>
+    </div>
+    <h1 class="big">日常の「なぜ<span class="y">？</span>」を、<br><span class="g">思考力</span>に変える。</h1>
+    <p class="lead">毎日1問。自分なりに考え、AIが視点を広げる。正解を覚えるのではなく、考え方を学ぶアプリです。</p>
+    <div class="lp-cta">
+      <a class="btn" href="app.html">今日の問題に挑戦する</a>
+      <a class="btn white" href="#how">使い方を見る</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>解決したい課題</h2>
+    <p class="sub">「考える習慣」は、なかなか身につかない。</p>
+    <div class="cols">
+      <div class="card x"><h3>いまの日常</h3><ul><li>SNSは受動的に眺めるだけ</li><li>勉強は暗記が中心になりがち</li><li>「自分の頭で考える」機会が少ない</li></ul></div>
+      <div class="card o"><h3>その結果</h3><ul><li>仮説を立てる力が育ちにくい</li><li>1つの視点で片づけてしまう</li><li>面接やビジネスで深掘りに詰まる</li></ul></div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <h2>使い方はシンプル</h2>
+    <p class="sub">毎日のルーティンに、思考の筋トレを。</p>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div class="t">毎日1問が届く</div></div>
+      <div class="step"><div class="n">2</div><div class="t">自分なりに考える</div></div>
+      <div class="step"><div class="n">3</div><div class="t">AIが視点を広げる</div></div>
+      <div class="step"><div class="n">4</div><div class="t">思考力が鍛えられる</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>コア体験：○×ではなく、視点の拡張</h2>
+    <p class="sub">ここが肝。AIは正解判定をしません。考えの「幅」を増やします。</p>
+    <div class="demo">
+      <div class="qline">なぜ綾鷹はコカ・コーラのロゴを前面に出さないのか？</div>
+      <div class="aline">あなたの回答：ブランドイメージを守るため</div>
+      <div class="fb-block good"><h4 style="color:var(--green);font-size:12px;margin:0 0 6px">良い視点</h4><p style="margin:0;font-size:15px;font-weight:700">「ブランド」という軸に注目できています。</p></div>
+      <div class="fb-block"><h4 style="font-size:12px;margin:0 0 6px;color:var(--sub)">別の視点も</h4><p style="margin:0;font-size:15px;font-weight:700">法規制・流通・消費者心理・競争戦略からも考えてみましょう。</p></div>
+      <div class="perspectives">
+        <span class="pv on">✓ ブランド</span><span class="pv">+ 法規制</span><span class="pv">+ 流通</span><span class="pv">+ 消費者心理</span><span class="pv">+ 競争戦略</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>続けたくなる、ゲームの仕掛け</h2>
+    <p class="sub">考えるほどに、自分の思考が"見える"。</p>
+    <div class="cols">
+      <div class="card"><h3>🔥 連続日数・XP</h3><ul><li>1問こたえるたびにXPゲット</li><li>毎日続けて連続日数を伸ばす</li><li>デイリーゴールで習慣化</li></ul></div>
+      <div class="card"><h3>★ 視点コレクション</h3><ul><li>使った視点を図鑑のように集める</li><li>まだ持っていない視点に挑戦したくなる</li></ul></div>
+    </div>
+    <div class="cols" style="margin-top:14px">
+      <div class="card"><h3>◉ 思考レーダー</h3><ul><li>ジャンル別の思考の広さを可視化</li><li>へこんだ軸が、あなたの伸びしろ</li></ul></div>
+      <div class="card"><h3>🗺️ レッスンパス</h3><ul><li>問題を1問ずつ進むパス形式</li><li>クリアするとノードが金色の★に</li></ul></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>クイズアプリとの違い</h2>
+    <p class="sub">「答え」ではなく「考え方」を持ち帰る。</p>
+    <div class="vs">
+      <div class="card x"><h3>ふつうのクイズ</h3><ul><li>正解を覚える</li><li>知識が増える</li><li>解いたら終わり</li></ul></div>
+      <div class="card o"><h3>Elifoq 2</h3><ul><li>考え方を学ぶ</li><li>視点が増える</li><li>思考の幅が残る</li></ul></div>
+    </div>
+    <p class="sub" style="margin-top:14px">Duolingoが「英語」の習慣をつくるように、Elifoq 2は「思考」の習慣をつくります。</p>
+  </section>
+
+  <section class="section">
+    <h2>こんな人に</h2>
+    <div class="cols">
+      <div class="card"><h3>大学生・就活生</h3><ul><li>ケース面接・コンサル/SIer志望の対策に</li><li>「なぜ？」を深掘りする練習に</li></ul></div>
+      <div class="card"><h3>社会人</h3><ul><li>ロジカルシンキングの習慣づけに</li><li>ビジネス思考のウォームアップに</li></ul></div>
+    </div>
+  </section>
+
+  <section class="section" style="text-align:center; border-bottom: 2px solid var(--line);">
+    <h2>今日の「なぜ？」から始めよう</h2>
+    <p class="sub" style="margin-bottom:18px">所要時間は3分。考える習慣は、1問から。</p>
+    <a class="btn" href="app.html">アプリを開く</a>
+  </section>
+
+</main>
+
+<footer><div class="wrap">Elifoq 2 — 日常の違和感を、思考力に変える。</div></footer>
+
+</body>
+</html>
